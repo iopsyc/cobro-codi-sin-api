@@ -110,6 +110,15 @@ export default {
       if (ruta === "/" || ruta === "/index.html" || ruta === "/demo" || /^\/cobro\/V-\d{1,6}$/i.test(ruta))
         return activo("/index.html");
       if (ruta.startsWith("/static/") || ruta.startsWith("/ejemplos/")) return activo(ruta);
+      if (ruta === "/api/buzon/estado")
+        // La demo web no guarda nada en el servidor ni recibe avisos reales: la escucha automática
+        // vive en el servidor Python del repositorio (servidor.py + buzon_escucha.py).
+        return json({ escucha: "en_espera", modos: ["manual"], demo_web: true,
+          nota: "Demo web sin estado: los avisos se prueban en la pestaña Demo. La escucha automática funciona en el servidor Python.",
+          imap: { configurado: false, activo: false, carpeta: null, solo_lectura: true, ultima_revision: null,
+            correos_revisados: 0, pagos_confirmados: 0, ultimo_error: null },
+          webhook: { disponible: false, protegido_con_token: false, ultimo_mensaje: null, mensajes_recibidos: 0, pagos_confirmados: 0 },
+          ultima_revision: null, correos_procesados: 0, pagos_confirmados: 0 });
       if (ruta === "/api/salud") return json({ ok: true, hora: N.ahoraIso(), version: "demo-web" });
       if (ruta === "/api/ejemplos")
         return json({ ejemplos: Object.keys(EJEMPLOS_NOMBRES).sort().map((f) => ({ archivo: f, nombre: EJEMPLOS_NOMBRES[f] })) });

@@ -1,5 +1,8 @@
 # Datos locales generados al usar el prototipo
 config.json
+buzon.env
+*.env
+!buzon.env.ejemplo
 datos/*.db
 datos/*.db-*
 datos/*.pid

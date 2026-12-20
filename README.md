@@ -172,12 +172,30 @@ curl -s -X POST $B/recibos/V-101.json -H 'Content-Type: application/json' -d '{"
 | `ejemplos/` | Correos y CEP ficticios (EJEMPLO) |
 | `config.ejemplo.json` | Datos de ejemplo del negocio (copiar a `config.json`) |
 | `pruebas/test_e2e.py` | 19 pruebas end-to-end |
+| `buzon_escucha.py` | Escucha automática de avisos bancarios por IMAP (solo lectura) |
+| `buzon.env.ejemplo` | Configuración de ejemplo del buzón (copiar a `buzon.env`, que no se sube) |
+| `integraciones/` | Gmail Apps Script y Cloudflare Email Worker para el webhook |
+| `BUZON_AUTOMATICO.md` | Guía de 3 pasos para activar la escucha automática |
+| `pruebas/test_buzon.py` | 11 pruebas de la escucha automática |
 | `web-demo/` | Demo web desplegable en Cloudflare Workers o Vercel |
+
+
+## Escucha automática de avisos bancarios
+
+El módulo `buzon_escucha.py` lee en **solo lectura** el buzón dedicado donde llegan los avisos de depósito del banco y confirma los cobros solos, sin APIs de pago y sin tocar el banco. También hay un webhook instantáneo (`POST /api/buzon/webhook`) para Gmail Apps Script o Cloudflare Email Routing. Guía completa: [BUZON_AUTOMATICO.md](BUZON_AUTOMATICO.md).
+
+> **Aviso de seguridad:** antes de exponer el webhook a internet, define siempre `BUZON_WEBHOOK_TOKEN` en el servidor con un valor largo y secreto. Si no se define, `POST /api/buzon/webhook` acepta mensajes sin token y cualquiera podría enviar avisos falsos.
+
+```bash
+python3 pruebas/test_e2e.py     # 19 pruebas
+python3 pruebas/test_buzon.py   # 11 pruebas de la escucha automática
+```
 
 ## Siguientes pasos para producción
 
-- Leer solo el buzón dedicado donde llegan los avisos del banco (IMAP) y
-  pasarlos a `procesar_aviso_bancario`.
+- La lectura automática del buzón dedicado de avisos del banco ya está incluida:
+  ver [BUZON_AUTOMATICO.md](BUZON_AUTOMATICO.md) (IMAP solo lectura, Gmail Apps Script o
+  Cloudflare Email Routing + `POST /api/buzon/webhook`).
 - Recalibrar BBVA, Nu y Mercado Pago con un aviso real de cada banco.
 - La consulta del CEP se hace en el portal oficial de Banxico.
 

@@ -61,6 +61,7 @@
     $$(".vista").forEach((v) => v.classList.toggle("activa", v.id === `vista-${nombre}`));
     if (nombre === "cobros") cargarListas();
     if (nombre === "demo") cargarEjemplos();
+    if (nombre === "negocio") cargarBuzon();
   }
   $$(".tab").forEach((b) => b.addEventListener("click", () => mostrarVista(b.dataset.vista)));
 
@@ -321,9 +322,31 @@ Resultado: ${r.resultado}</pre>
     } catch (ex) { msg.textContent = ex.message; }
   });
 
+  // ---------------- buzón automático
+  function fechaCorta(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleString("es-MX", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  async function cargarBuzon() {
+    let e;
+    try { e = await api("/api/buzon/estado"); } catch { return; }
+    const activa = e.escucha === "activa";
+    $("#buzon-titulo").textContent = "Escucha automática: " + (activa ? "activa" : "en espera");
+    $("#buzon-punto").className = "buzon-punto" + (activa ? " activa" : "");
+    const nombres = { imap: "buzón IMAP (solo lectura)", webhook: "aviso instantáneo", manual: "pegado manual en Demo" };
+    $("#buzon-detalle").textContent = "Modo: " + (e.modos || []).map((m) => nombres[m] || m).join(" + ") + ". Solo se leen avisos de depósito; nunca se toca el banco.";
+    $("#buzon-datos").innerHTML =
+      "<div><dt>Última revisión</dt><dd>" + fechaCorta(e.ultima_revision) + "</dd></div>" +
+      "<div><dt>Correos procesados</dt><dd>" + (e.correos_procesados || 0) + "</dd></div>" +
+      "<div><dt>Pagos confirmados en automático</dt><dd>" + (e.pagos_confirmados || 0) + "</dd></div>";
+  }
+  setInterval(() => { if ($("#vista-negocio").classList.contains("activa")) cargarBuzon(); }, 10000);
+
   // ---------------- inicio
   (async function inicio() {
     await cargarConfig();
+    cargarBuzon();
     const m = location.pathname.match(/^\/cobro\/(V-\d{1,6})$/i);
     if (m) abrirCobro(m[1].toUpperCase());
     else if (location.pathname === "/demo") mostrarVista("demo");

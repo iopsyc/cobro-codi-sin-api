@@ -120,6 +120,21 @@ def _abrir() -> sqlite3.Connection:
             cotejo TEXT,
             registrado TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS correos_procesados (
+            message_id TEXT PRIMARY KEY,
+            procesado TEXT NOT NULL,
+            fuente TEXT,
+            remitente TEXT,
+            asunto TEXT,
+            resultado TEXT,
+            cobro TEXT,
+            huella_contenido TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_correos_huella ON correos_procesados (huella_contenido);
+        CREATE TABLE IF NOT EXISTS buzon_estado (
+            clave TEXT PRIMARY KEY,
+            valor TEXT
+        );
         """
     )
     return con
@@ -498,3 +513,52 @@ def leer_recibo(referencia: str, formato: str = "txt") -> str | None:
     p = rutas()["recibos"] / f"recibo-{ref}.{formato}"
     return p.read_text(encoding="utf-8") if p.exists() else None
 
+
+
+# Alias corto usado por la escucha automática del buzón.
+procesar_aviso = procesar_aviso_bancario
+
+
+# ---------------------------------------------------------------- buzón automático
+def correo_procesado(message_id: str | None = None, huella_contenido: str | None = None) -> dict | None:
+    """Devuelve el registro previo de un correo (por Message-ID o por huella del contenido)."""
+    with conectar() as con:
+        fila = None
+        if message_id:
+            fila = con.execute("SELECT * FROM correos_procesados WHERE message_id=?", (message_id,)).fetchone()
+        if fila is None and huella_contenido:
+            fila = con.execute("SELECT * FROM correos_procesados WHERE huella_contenido=?", (huella_contenido,)).fetchone()
+        return dict(fila) if fila else None
+
+
+def registrar_correo(message_id: str, fuente: str, remitente: str | None, asunto: str | None,
+                     resultado: str, cobro: str | None, huella_contenido: str | None) -> None:
+    with _lock, conectar() as con:
+        con.execute(
+            """INSERT OR IGNORE INTO correos_procesados
+               (message_id, procesado, fuente, remitente, asunto, resultado, cobro, huella_contenido)
+               VALUES (?,?,?,?,?,?,?,?)""",
+            (message_id, ahora().isoformat(timespec="seconds"), fuente, (remitente or "")[:200],
+             (asunto or "")[:200], resultado, cobro, huella_contenido),
+        )
+        con.commit()
+
+
+def guardar_estado_buzon(cambios: dict, incrementar: dict | None = None) -> None:
+    """Guarda claves del estado del buzón (nunca contraseñas ni tokens)."""
+    with _lock, conectar() as con:
+        for k, v in cambios.items():
+            con.execute("INSERT OR REPLACE INTO buzon_estado (clave, valor) VALUES (?,?)",
+                        (k, None if v is None else str(v)))
+        for k, n in (incrementar or {}).items():
+            fila = con.execute("SELECT valor FROM buzon_estado WHERE clave=?", (k,)).fetchone()
+            actual = int(fila["valor"]) if fila and fila["valor"] and str(fila["valor"]).isdigit() else 0
+            con.execute("INSERT OR REPLACE INTO buzon_estado (clave, valor) VALUES (?,?)", (k, str(actual + int(n))))
+        con.commit()
+
+
+def leer_estado_buzon() -> dict:
+    with conectar() as con:
+        datos = {r["clave"]: r["valor"] for r in con.execute("SELECT clave, valor FROM buzon_estado")}
+        datos["correos_registrados"] = con.execute("SELECT COUNT(*) AS n FROM correos_procesados").fetchone()["n"]
+        return datos

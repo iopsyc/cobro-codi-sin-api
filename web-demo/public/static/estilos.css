@@ -107,3 +107,11 @@ footer .credito{margin:0}
 .recibo-lista .rt{font-weight:800;margin:12px 0 4px;letter-spacing:.5px}
 .recibo-lista .rp{text-align:center;font-size:13px;color:#5b6b7c;margin-top:4px}
 .dato{flex-wrap:wrap}
+
+.buzon-linea{display:flex;align-items:center;gap:10px}
+.buzon-punto{width:11px;height:11px;border-radius:50%;background:#c3ccd6;flex:0 0 auto}
+.buzon-punto.activa{background:var(--acento);box-shadow:0 0 0 4px rgba(15,157,138,.18)}
+.buzon-datos{margin:10px 0 0;display:flex;flex-direction:column;gap:4px}
+.buzon-datos>div{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--borde);padding-top:4px}
+.buzon-datos dt{color:var(--suave)}
+.buzon-datos dd{margin:0;font-weight:600}

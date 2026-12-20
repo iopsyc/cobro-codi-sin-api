@@ -6,7 +6,9 @@ Uso:  python3 servidor.py            (http://127.0.0.1:8765)
 from __future__ import annotations
 
 import argparse
+import hmac
 import html
+import os
 import json
 import mimetypes
 import re
@@ -17,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import nucleo
+import buzon_escucha
 
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / "static"
@@ -143,6 +146,8 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._enviar(404, {"error": "No encontrado"})
             destino = STATIC / nombre
             return self._archivo(destino)
+        if ruta == "/api/buzon/estado":
+            return self._enviar(200, buzon_escucha.estado_buzon())
         if ruta == "/api/salud":
             return self._enviar(200, {"ok": True, "hora": datetime.now(nucleo.TZ).isoformat(timespec="seconds")})
         if ruta == "/api/config":
@@ -191,6 +196,8 @@ class Manejador(BaseHTTPRequestHandler):
         ruta = urlparse(self.path).path
         if ruta == "/api/config/qr":
             return self._subir_qr()
+        if ruta == "/api/buzon/webhook":
+            return self._webhook_buzon()
         try:
             datos = self._json_entrada()
         except Exception:
@@ -226,6 +233,50 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/config":
             return self._enviar(200, nucleo.guardar_config(datos))
         return self._enviar(404, {"error": "No encontrado"})
+
+    def _token_buzon_valido(self) -> bool:
+        esperado = os.environ.get("BUZON_WEBHOOK_TOKEN", "")
+        if not esperado:
+            return True
+        recibido = (self.headers.get("X-Buzon-Token") or "").strip()
+        auth = (self.headers.get("Authorization") or "").strip()
+        if not recibido and auth.lower().startswith("bearer "):
+            recibido = auth[7:].strip()
+        return hmac.compare_digest(recibido.encode("utf-8"), esperado.encode("utf-8"))
+
+    def _webhook_buzon(self):
+        """Recibe un aviso bancario reenviado (JSON o MIME crudo) y lo procesa con el filtro estricto."""
+        if not self._token_buzon_valido():
+            return self._enviar(401, {"error": "Token del buzón inválido o ausente."})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0:
+            return self._enviar(400, {"error": "Mensaje vacío."})
+        if n > 2_000_000:
+            return self._enviar(413, {"error": "Mensaje demasiado grande."})
+        crudo = self.rfile.read(n)
+        tipo = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        message_id = None
+        remitentes = None
+        if tipo == "application/json" or (not tipo and crudo.lstrip()[:1] == b"{"):
+            try:
+                datos = json.loads(crudo.decode("utf-8"))
+            except Exception:
+                return self._enviar(400, {"error": "JSON inválido"})
+            if not isinstance(datos, dict):
+                return self._enviar(400, {"error": "Se espera un objeto JSON."})
+            if datos.get("raw"):
+                crudo = str(datos["raw"]).encode("utf-8")
+                message_id = str(datos.get("message_id") or "").strip() or None
+            else:
+                if not any(str(datos.get(k) or "").strip() for k in ("subject", "body", "texto")):
+                    return self._enviar(400, {"error": "Falta el asunto o el cuerpo del aviso."})
+                crudo, message_id = buzon_escucha.construir_raw_desde_json(datos)
+            if isinstance(datos.get("remitentes_permitidos"), list):
+                remitentes = [str(x) for x in datos["remitentes_permitidos"]]
+        r = buzon_escucha.procesar_mensaje_raw(crudo, fuente="webhook", remitentes_permitidos=remitentes,
+                                              message_id=message_id)
+        buzon_escucha.registrar_webhook(r.get("resultado"))
+        return self._enviar(200, r)
 
     def _subir_qr(self):
         """Guarda la imagen del QR CoDi del banco del negocio (PNG/JPG/SVG/WEBP)."""
