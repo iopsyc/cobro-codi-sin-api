@@ -115,15 +115,19 @@ python3 ai_checkout_tool.py cep V-101 ejemplos/cep_EJEMPLO.xml BBVA
 
 ## Demo web en la nube (`web-demo/`)
 
-`web-demo/` contiene la versión desplegable en Cloudflare Workers: la misma
-lógica (crear cobro, lector de avisos, CEP, recibos y capa IA) portada a
-JavaScript, con el estado de cada visitante en su navegador.
+`web-demo/` contiene la versión desplegable en la nube: la misma lógica
+(crear cobro, lector de avisos, CEP, recibos y capa IA) portada a JavaScript,
+con el estado de cada visitante en su navegador. Funciona en Cloudflare
+Workers y, con el adaptador `web-demo/api/index.js` + `web-demo/vercel.json`,
+también en Vercel.
 
 ```bash
 cd web-demo
 npx wrangler dev        # probar en local
-npx wrangler deploy     # publicar (necesita tu cuenta de Cloudflare)
+npx wrangler deploy     # publicar en Cloudflare (necesita tu cuenta)
 ```
+
+Para Vercel: importa este repositorio y usa `web-demo` como directorio raíz.
 
 Los archivos estáticos de `web-demo/public/` se incluyen dentro del Worker
 (`web-demo/src/assets.js`). Si cambias algo en `public/`, vuelve a generar ese
@@ -168,7 +172,7 @@ curl -s -X POST $B/recibos/V-101.json -H 'Content-Type: application/json' -d '{"
 | `ejemplos/` | Correos y CEP ficticios (EJEMPLO) |
 | `config.ejemplo.json` | Datos de ejemplo del negocio (copiar a `config.json`) |
 | `pruebas/test_e2e.py` | 19 pruebas end-to-end |
-| `web-demo/` | Demo web desplegable en Cloudflare Workers |
+| `web-demo/` | Demo web desplegable en Cloudflare Workers o Vercel |
 
 ## Siguientes pasos para producción
 
