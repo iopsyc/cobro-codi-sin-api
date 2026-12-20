@@ -1,0 +1,9 @@
+{
+  "name": "cobro-codi-sin-api-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

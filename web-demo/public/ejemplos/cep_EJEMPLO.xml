@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SPEI_Tercero FechaOperacion="2026-12-19" Hora="18:39:10" claveRastreo="MBANEJEMPLO000000000001" numeroCertificado="00000000000000000000" sello="SELLODIGITALDEEJEMPLO000000000000000000000000000000000000000==" cadenaCDA="||EJEMPLO||">
+  <Beneficiario BancoReceptor="BANORTE" Nombre="TITULAR EJEMPLO" TipoCuenta="40" Cuenta="072000000000000009" RFC="XAXX010101000" Concepto="Pago EJEMPLO" IVA="0.00" MontoPago="250.00"/>
+  <Ordenante BancoEmisor="BBVA" Nombre="CLIENTE EJEMPLO" TipoCuenta="40" Cuenta="012000000000000000" RFC="XAXX010101000"/>
+</SPEI_Tercero>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a43">
+<title>Cobro directo CoDi / SPEI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f9d8a'/><text x='32' y='43' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'>$</text></svg>">
+<link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span class="logo">◎</span><div><strong id="nombre-negocio">Negocio</strong><small>Cobro directo · 0 % comisión</small></div></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab activa" data-vista="cobrar" role="tab">Cobrar</button>
+    <button class="tab" data-vista="cobros" role="tab">Cobros</button>
+    <button class="tab" data-vista="demo" role="tab">Demo</button>
+    <button class="tab" data-vista="negocio" role="tab">Negocio</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= COBRAR ================= -->
+  <section id="vista-cobrar" class="vista activa">
+    <div id="panel-nuevo" class="tarjeta">
+      <h1>Nuevo cobro</h1>
+      <p class="muted">El dinero llega directo a la cuenta del negocio por CoDi o SPEI.</p>
+      <form id="form-cobro" autocomplete="off">
+        <label for="monto">Monto</label>
+        <div class="campo-monto"><span>$</span><input id="monto" name="monto" inputmode="decimal" placeholder="0.00" required></div>
+        <label for="concepto">Concepto <span class="muted">(opcional)</span></label>
+        <input id="concepto" name="concepto" maxlength="120" placeholder="Ej. Corte de cabello, propina…">
+        <button class="btn primario grande" type="submit">Crear cobro</button>
+        <p id="error-cobro" class="error" hidden></p>
+      </form>
+    </div>
+
+    <div id="panel-cobro" class="tarjeta cobro" hidden>
+      <div class="cobro-top">
+        <span class="chip" id="chip-ref">V-000</span>
+        <span class="chip suave" id="chip-concepto" hidden></span>
+      </div>
+
+      <div class="monto-bloque">
+        <div class="etiqueta">Total a pagar</div>
+        <div class="monto-grande" id="monto-grande">$0.00</div>
+        <button class="btn copiar" data-copiar="monto">Copiar monto</button>
+      </div>
+
+      <div class="qr-bloque">
+        <img id="qr-img" src="/static/qr-codi-ejemplo.svg" alt="QR CoDi del negocio">
+        <p class="muted pequeno">Escanea con la app de tu banco o paga por transferencia SPEI.</p>
+      </div>
+
+      <div class="datos-pago">
+        <div class="dato">
+          <div><span class="etiqueta">CLABE <span id="banco-negocio"></span></span><div class="valor mono" id="clabe">—</div><small class="muted" id="titular"></small></div>
+          <button class="btn copiar" data-copiar="clabe">Copiar CLABE</button>
+        </div>
+        <div class="dato">
+          <div><span class="etiqueta">Referencia / concepto del pago</span><div class="valor mono" id="ref-cobro">V-000</div><small class="muted">Pídele al cliente escribirla si su banco lo permite.</small></div>
+          <button class="btn copiar" data-copiar="referencia">Copiar referencia</button>
+        </div>
+      </div>
+
+      <div id="estado" class="estado esperando" aria-live="polite">
+        <span class="punto"></span>
+        <span id="estado-texto">Esperando pago...</span>
+        <svg class="palomita" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14 27 l8 8 l16 -17"/></svg>
+      </div>
+      <p id="estado-detalle" class="muted pequeno centro"></p>
+
+      <div id="acciones-confirmado" class="acciones" hidden>
+        <a class="btn primario" id="btn-recibo" href="#" target="_blank">Ver recibo</a>
+        <a class="btn" id="btn-recibo-txt" href="#" download>Recibo .txt</a>
+        <a class="btn" id="btn-recibo-json" href="#" download>Recibo .json</a>
+      </div>
+
+      <div class="acciones">
+        <button class="btn" id="btn-voz" type="button">🔊 Leer estado</button>
+        <button class="btn" id="btn-nuevo" type="button">Nuevo cobro</button>
+        <button class="btn peligro" id="btn-cancelar" type="button">Cancelar cobro</button>
+      </div>
+
+      <details class="cep" id="bloque-cep">
+        <summary>Comprobante CEP de Banxico</summary>
+        <div id="cep-contenido" class="pequeno"></div>
+        <label for="cep-archivo" class="pequeno">Si ya descargaste el CEP (XML o texto), súbelo para cotejarlo:</label>
+        <input type="file" id="cep-archivo" accept=".xml,.txt,text/xml,text/plain">
+        <textarea id="cep-texto" rows="4" placeholder="…o pega aquí el CEP"></textarea>
+        <button class="btn" id="btn-cep" type="button">Cotejar CEP</button>
+        <p id="cep-resultado" class="pequeno"></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= COBROS ================= -->
+  <section id="vista-cobros" class="vista">
+    <div class="tarjeta">
+      <h2>Cobros recientes</h2>
+      <div id="lista-cobros" class="lista"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Avisos del banco procesados</h2>
+      <div id="lista-avisos" class="lista"></div>
+    </div>
+  </section>
+
+  <!-- ================= DEMO ================= -->
+  <section id="vista-demo" class="vista">
+    <div class="tarjeta">
+      <h2>Simulador de aviso bancario</h2>
+      <p class="muted">Pega un correo de aviso de depósito o usa un ejemplo. El sistema lo lee, lo cruza con el cobro por referencia o por monto y confirma solo, sin APIs de terceros. Todos los ejemplos usan datos ficticios (EJEMPLO).</p>
+      <label for="ejemplo">Ejemplos</label>
+      <div class="fila">
+        <select id="ejemplo"></select>
+        <button class="btn" id="btn-cargar-ejemplo" type="button">Cargar</button>
+      </div>
+      <label for="correo">Correo del banco</label>
+      <textarea id="correo" rows="10" placeholder="Pega aquí el aviso de depósito…"></textarea>
+      <div class="acciones">
+        <button class="btn primario" id="btn-procesar" type="button">Procesar aviso</button>
+        <button class="btn" id="btn-simular" type="button">Simular depósito del cobro abierto</button>
+      </div>
+      <div id="resultado-aviso" class="resultado" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= NEGOCIO ================= -->
+  <section id="vista-negocio" class="vista">
+    <div class="tarjeta">
+      <h2>Datos del negocio</h2>
+      <form id="form-negocio" autocomplete="off">
+        <label for="cfg-negocio">Nombre del negocio</label><input id="cfg-negocio">
+        <label for="cfg-titular">Titular de la cuenta</label><input id="cfg-titular">
+        <label for="cfg-banco">Banco</label><input id="cfg-banco">
+        <label for="cfg-clabe">CLABE (18 dígitos)</label><input id="cfg-clabe" inputmode="numeric" maxlength="22">
+        <label for="cfg-qr">QR CoDi estático del banco (imagen)</label><input id="cfg-qr" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <button class="btn primario" type="submit">Guardar</button>
+        <p id="cfg-msg" class="pequeno"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer>
+  <p class="frase" id="frase-codi">Cobrar con CoDi es gratis. Pagar con CoDi es gratis.</p>
+  <p class="credito" id="credito">Jazmín Calderón · Human Aurora AI Lab en colaboración con RYA</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

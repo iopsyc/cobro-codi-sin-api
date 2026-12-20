@@ -1,0 +1,7 @@
+Aviso de depósito SPEI - EJEMPLO
+Se acreditó un depósito a tu cuenta.
+Importe: $75.00 MXN
+Concepto: Servicio EJEMPLO
+Referencia: V-110
+Fecha de operación: 19/12/2026 14:00:00
+Clave de rastreo: GENERICOEJEMPLO005

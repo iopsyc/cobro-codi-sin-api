@@ -1,0 +1,3 @@
+Notificacion SPEI ENVIADO - EJEMPLO
+Se realizo un CARGO SPEI de $250.00 MN el 19/DIC/2026 a las 10:00:00
+Clave de Rastreo SALIENDOEJEMPLO006

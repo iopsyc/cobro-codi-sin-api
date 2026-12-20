@@ -1,0 +1,15 @@
+# Datos locales generados al usar el prototipo
+config.json
+datos/*.db
+datos/*.db-*
+datos/*.pid
+datos/puerto
+recibos/*.txt
+recibos/*.json
+static/qr-negocio.*
+__pycache__/
+*.pyc
+
+# Herramientas de la demo web
+node_modules/
+.wrangler/

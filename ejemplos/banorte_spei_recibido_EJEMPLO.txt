@@ -1,0 +1,29 @@
+From: Notificaciones EJEMPLO <avisos@banco-ejemplo.invalid>
+Subject: Notificacion SPEI RECIBIDO
+
+Notificacion Correo Electronico
+
+SPEI Recibido
+
+Estimado(a)
+
+TITULAR EJEMPLO                                    :
+
+Se
+realizo un ABONO SPEI de $               250.00 MN el
+19/DIC/2026 a
+las 18:39:10
+
+horas a la cuenta ************0000 Clave de Rastreo
+
+MBANEJEMPLO000000000001
+
+Nota:
+
+En 5 minutos consulta el estatus y descarga tu Comprobante
+
+Electronico de Pagos (CEP) de esta
+operacion
+en tu banco en Linea,
+
+o consulta 'https://www.banxico.org.mx/cep/'

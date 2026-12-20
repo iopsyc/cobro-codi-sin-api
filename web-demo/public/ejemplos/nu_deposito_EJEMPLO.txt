@@ -1,0 +1,8 @@
+Nu México - EJEMPLO
+¡Recibiste una transferencia!
+
+Te enviaron $150.00 de CLIENTE EJEMPLO
+Concepto: Propina EJEMPLO
+Fecha: 19 de diciembre de 2026
+Hora: 1:05 p.m.
+Clave de rastreo: NUEJEMPLO00000000003

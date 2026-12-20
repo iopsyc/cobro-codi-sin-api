@@ -1,0 +1,11 @@
+BBVA - EJEMPLO
+Recibiste una transferencia SPEI
+
+Monto: $320.00 MXN
+Concepto: Pago V-107 EJEMPLO
+Referencia: 1234567
+Clave de rastreo: BBVAEJEMPLO000000000002
+Fecha: 19/12/2026
+Hora: 12:10:05
+Ordenante: CLIENTE EJEMPLO
+Banco ordenante: BBVA

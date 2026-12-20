@@ -1,0 +1,10 @@
+{
+  "negocio": "Negocio EJEMPLO",
+  "titular": "Titular EJEMPLO",
+  "banco": "Banorte",
+  "clabe": "072000000000000009",
+  "qr_imagen": "/static/qr-codi-ejemplo.svg",
+  "referencia_inicial": 101,
+  "ventana_horas": 24,
+  "voz_activa": true
+}

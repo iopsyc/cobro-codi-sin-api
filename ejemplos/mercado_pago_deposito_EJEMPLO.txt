@@ -1,0 +1,7 @@
+Mercado Pago - EJEMPLO
+Recibiste un pago por transferencia
+
+Importe recibido: $ 99.50
+Descripción: Venta EJEMPLO V-109
+Fecha: 2026-12-19 13:22:10
+Clave de rastreo: MPEJEMPLO0000000004
