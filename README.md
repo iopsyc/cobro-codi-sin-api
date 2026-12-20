@@ -1,6 +1,6 @@
 # Cobro directo CoDi / SPEI · 0 % comisión · sin APIs de pago
 
-**Demo en vivo:** https://cobro-codi-sin-api.jazmincalderon88.workers.dev
+**Demo en vivo:** https://cobro-codi-sin-api.vercel.app
 
 Material educativo para aprender a confirmar cobros por **CoDi** y **SPEI**
 directo en la cuenta del negocio, sin APIs de pago de terceros y a
@@ -58,7 +58,7 @@ $250.02) o pedir al cliente que ponga la referencia si su banco lo permite.
 
 ## Probar la demo en vivo
 
-Abre https://cobro-codi-sin-api.jazmincalderon88.workers.dev desde el celular:
+Abre https://cobro-codi-sin-api.vercel.app desde el celular:
 
 1. En **Cobrar**, escribe un monto (por ejemplo 250) y pulsa *Crear cobro*.
 2. En **Demo**, pulsa *Simular depósito del cobro abierto* o carga uno de los
@@ -139,7 +139,7 @@ Envía el `estado_sesion` que te devolvió la llamada anterior (o nada en la
 primera) y guarda el `estado_sesion` de la respuesta.
 
 ```bash
-B=https://cobro-codi-sin-api.jazmincalderon88.workers.dev
+B=https://cobro-codi-sin-api.vercel.app
 # Leer un aviso de ejemplo
 curl -s -X POST $B/api/parsear -H 'Content-Type: application/json' \
   -d '{"ejemplo":"banorte_spei_recibido_EJEMPLO.txt"}'
